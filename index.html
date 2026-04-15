@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学业与职业发展管理系统</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="background.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- 添加任务模态框 -->
+        <div id="add-task-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>添加任务</h3>
+                    <button class="close-btn" onclick="closeAddTaskModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="add-task-form">
+                        <div class="form-group">
+                            <label for="task-title">任务标题 *</label>
+                            <input type="text" id="task-title" placeholder="请输入任务标题" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="task-description">任务描述</label>
+                            <textarea id="task-description" placeholder="请输入任务描述"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="task-due-date">截止日期</label>
+                            <input type="date" id="task-due-date">
+                        </div>
+                        <div class="form-group">
+                            <label for="task-priority">优先级</label>
+                            <select id="task-priority">
+                                <option value="medium">中优先级</option>
+                                <option value="high">高优先级</option>
+                                <option value="low">低优先级</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeAddTaskModal()">取消</button>
+                    <button class="btn-primary" onclick="submitAddTaskForm()">确定</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 编辑任务模态框 -->
+        <div id="edit-task-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>编辑任务</h3>
+                    <button class="close-btn" onclick="closeEditTaskModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="edit-task-form">
+                        <input type="hidden" id="edit-task-id">
+                        <div class="form-group">
+                            <label for="edit-task-title">任务标题 *</label>
+                            <input type="text" id="edit-task-title" placeholder="请输入任务标题" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-task-description">任务描述</label>
+                            <textarea id="edit-task-description" placeholder="请输入任务描述"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-task-due-date">截止日期</label>
+                            <input type="date" id="edit-task-due-date">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-task-priority">优先级</label>
+                            <select id="edit-task-priority">
+                                <option value="medium">中优先级</option>
+                                <option value="high">高优先级</option>
+                                <option value="low">低优先级</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeEditTaskModal()">取消</button>
+                    <button class="btn-primary" onclick="submitEditTaskForm()">确定</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 编辑用户名模态框 -->
+        <div id="edit-username-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>修改用户名</h3>
+                    <button class="close-btn" onclick="closeEditUsernameModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="edit-username-form">
+                        <div class="form-group">
+                            <label for="new-username">新用户名</label>
+                            <input type="text" id="new-username" placeholder="请输入新用户名" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeEditUsernameModal()">取消</button>
+                    <button class="btn-primary" onclick="submitEditUsernameForm()">确定</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 头像选择器模态框 -->
+        <div id="avatar-selector-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>选择头像</h3>
+                    <button class="close-btn" onclick="closeAvatarSelector()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="upload-section">
+                        <input type="file" id="avatar-upload" accept="image/*" style="display: none;">
+                        <button class="btn-primary" onclick="document.getElementById('avatar-upload').click()">
+                            <i class="fas fa-upload"></i> 上传图片
+                        </button>
+                    </div>
+                    <div class="divider">
+                        <span>或选择图标</span>
+                    </div>
+                    <div class="avatar-options">
+                        <div class="avatar-option" onclick="selectAvatar('user')">
+                            <div class="avatar-preview">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        </div>
+                        <div class="avatar-option" onclick="selectAvatar('graduation-cap')">
+                            <div class="avatar-preview">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                        </div>
+                        <div class="avatar-option" onclick="selectAvatar('user-graduate')">
+                            <div class="avatar-preview">
+                                <i class="fas fa-user-graduate"></i>
+                            </div>
+                        </div>
+                        <div class="avatar-option" onclick="selectAvatar('book')">
+                            <div class="avatar-preview">
+                                <i class="fas fa-book"></i>
+                            </div>
+                        </div>
+                        <div class="avatar-option" onclick="selectAvatar('brain')">
+                            <div class="avatar-preview">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                        </div>
+                        <div class="avatar-option" onclick="selectAvatar('star')">
+                            <div class="avatar-preview">
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeAvatarSelector()">取消</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 作业管理模态框 -->
+        <div id="assignments-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>作业管理 - <span id="assignment-course-name"></span></h3>
+                    <button class="close-btn" onclick="closeAssignmentsModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="section-actions" style="margin-bottom: 20px;">
+                        <button class="btn-primary" onclick="showAddAssignmentModal()">添加作业</button>
+                    </div>
+                    <div id="assignments-list">
+                        <!-- 作业列表将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeAssignmentsModal()">关闭</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 添加作业模态框 -->
+        <div id="add-assignment-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>添加作业</h3>
+                    <button class="close-btn" onclick="closeAddAssignmentModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="add-assignment-form">
+                        <input type="hidden" id="assignment-course-id">
+                        <div class="form-group">
+                            <label for="assignment-title">作业标题 *</label>
+                            <input type="text" id="assignment-title" placeholder="请输入作业标题" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="assignment-description">作业描述</label>
+                            <textarea id="assignment-description" placeholder="请输入作业描述"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="assignment-due-date">截止日期</label>
+                            <input type="date" id="assignment-due-date">
+                        </div>
+                        <div class="form-group">
+                            <label for="assignment-status">状态</label>
+                            <select id="assignment-status">
+                                <option value="pending">未完成</option>
+                                <option value="completed">已完成</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeAddAssignmentModal()">取消</button>
+                    <button class="btn-primary" onclick="submitAddAssignmentForm()">确定</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 添加课程模态框 -->
+        <div id="add-course-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>添加课程</h3>
+                    <button class="close-btn" onclick="closeAddCourseModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="add-course-form">
+                        <div class="form-group">
+                            <label for="course-name">课程名称 *</label>
+                            <input type="text" id="course-name" placeholder="请输入课程名称" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="course-credits">学分</label>
+                            <input type="number" id="course-credits" placeholder="请输入学分" min="1" max="10">
+                        </div>
+                        <div class="form-group">
+                            <label for="course-schedule">上课时间</label>
+                            <input type="text" id="course-schedule" placeholder="例如：周一、周三 14:00-16:00">
+                        </div>
+                        <div class="form-group">
+                            <label for="course-score">成绩</label>
+                            <input type="number" id="course-score" placeholder="请输入成绩" min="0" max="100">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeAddCourseModal()">取消</button>
+                    <button class="btn-primary" onclick="submitAddCourseForm()">确定</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 编辑课程模态框 -->
+    <div id="edit-course-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>编辑课程</h3>
+                <button class="close-btn" onclick="closeEditCourseModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-course-form">
+                    <input type="hidden" id="edit-course-id">
+                    <div class="form-group">
+                        <label for="edit-course-name">课程名称 *</label>
+                        <input type="text" id="edit-course-name" placeholder="请输入课程名称" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-course-credits">学分</label>
+                        <input type="number" id="edit-course-credits" placeholder="请输入学分" min="1" max="10">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-course-schedule">上课时间</label>
+                        <input type="text" id="edit-course-schedule" placeholder="例如：周一、周三 14:00-16:00">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-course-score">成绩</label>
+                        <input type="number" id="edit-course-score" placeholder="请输入成绩" min="0" max="100">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeEditCourseModal()">取消</button>
+                <button class="btn-primary" onclick="submitEditCourseForm()">确定</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 添加工具模态框 -->
+    <div id="add-tool-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加常用工具</h3>
+                <button class="close-btn" onclick="closeAddToolModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-tool-form">
+                    <div class="form-group">
+                        <label for="tool-name">工具名称 *</label>
+                        <input type="text" id="tool-name" placeholder="请输入工具名称" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tool-url">工具网址 *</label>
+                        <input type="url" id="tool-url" placeholder="请输入完整网址，例如：https://www.baidu.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>工具图标</label>
+                        <div class="icon-selector">
+                            <input type="text" id="tool-icon" placeholder="请输入Font Awesome图标名称，例如：fa-search" value="fa-external-link-alt">
+                            <div class="icon-preview">
+                                <i class="fas fa-external-link-alt"></i>
+                            </div>
+                        </div>
+                        <div class="icon-options">
+                            <div class="icon-option" data-icon="fa-search">
+                                <i class="fas fa-search"></i>
+                                <span>搜索</span>
+                            </div>
+                            <div class="icon-option" data-icon="fa-play">
+                                <i class="fas fa-play"></i>
+                                <span>播放</span>
+                            </div>
+                            <div class="icon-option" data-icon="fa-github">
+                                <i class="fab fa-github"></i>
+                                <span>GitHub</span>
+                            </div>
+                            <div class="icon-option" data-icon="fa-book">
+                                <i class="fas fa-book"></i>
+                                <span>书籍</span>
+                            </div>
+                            <div class="icon-option" data-icon="fa-code">
+                                <i class="fas fa-code"></i>
+                                <span>代码</span>
+                            </div>
+                            <div class="icon-option" data-icon="fa-video">
+                                <i class="fas fa-video"></i>
+                                <span>视频</span>
+                            </div>
+                            <div class="icon-option" data-icon="fa-music">
+                                <i class="fas fa-music"></i>
+                                <span>音乐</span>
+                            </div>
+                            <div class="icon-option" data-icon="fa-gamepad">
+                                <i class="fas fa-gamepad"></i>
+                                <span>游戏</span>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeAddToolModal()">取消</button>
+                <button class="btn-primary" onclick="submitAddToolForm()">确定</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 抽奖模态框 -->
+    <div id="wheel-modal" class="modal">
+        <div class="modal-content wheel-modal-content">
+            <div class="modal-header">
+                <h3>幸运抽奖</h3>
+                <button class="close-btn" onclick="closeWheelModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="wheel-section">
+                    <div class="wheel-container-wrapper">
+                        <div class="wheel-wrapper">
+                            <div class="wheel-pointer-container">
+                                <div class="wheel-pointer"></div>
+                            </div>
+                            <div class="wheel-container">
+                                <div class="wheel" id="wheel">
+                                    <div class="wheel-labels" id="wheel-labels">
+                                        <!-- 硬编码的标签，确保能显示 -->
+                                        <div class="wheel-label" style="background-color: #ff6b6b; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">肯德基</div>
+                                        <div class="wheel-label" style="background-color: #4ecdc4; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">麦当劳</div>
+                                        <div class="wheel-label" style="background-color: #45b7d1; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">火锅</div>
+                                        <div class="wheel-label" style="background-color: #96ceb4; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">烧烤</div>
+                                        <div class="wheel-label" style="background-color: #ffeead; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">寿司</div>
+                                        <div class="wheel-label" style="background-color: #feca57; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">披萨</div>
+                                        <!-- 重复标签以创建循环效果 -->
+                                        <div class="wheel-label" style="background-color: #ff6b6b; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">肯德基</div>
+                                        <div class="wheel-label" style="background-color: #4ecdc4; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">麦当劳</div>
+                                        <div class="wheel-label" style="background-color: #45b7d1; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">火锅</div>
+                                        <div class="wheel-label" style="background-color: #96ceb4; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">烧烤</div>
+                                        <div class="wheel-label" style="background-color: #ffeead; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">寿司</div>
+                                        <div class="wheel-label" style="background-color: #feca57; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">披萨</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="spin-btn" onclick="spinWheel()">开始抽奖</button>
+                        <div class="wheel-result" id="wheel-result">
+                            <div class="result-label">抽奖结果</div>
+                            <div class="result-value" id="result-value">-</div>
+                        </div>
+                    </div>
+                    <div class="wheel-settings">
+                        <h4>抽奖内容设置</h4>
+                        <div class="wheel-items" id="wheel-items">
+                            <div class="wheel-item">
+                                <input type="text" placeholder="输入选项内容" value="肯德基" oninput="updateWheelLabels()">
+                                <button class="delete-wheel-item" onclick="deleteWheelItem(this)">×</button>
+                            </div>
+                            <div class="wheel-item">
+                                <input type="text" placeholder="输入选项内容" value="麦当劳" oninput="updateWheelLabels()">
+                                <button class="delete-wheel-item" onclick="deleteWheelItem(this)">×</button>
+                            </div>
+                            <div class="wheel-item">
+                                <input type="text" placeholder="输入选项内容" value="火锅" oninput="updateWheelLabels()">
+                                <button class="delete-wheel-item" onclick="deleteWheelItem(this)">×</button>
+                            </div>
+                            <div class="wheel-item">
+                                <input type="text" placeholder="输入选项内容" value="烧烤" oninput="updateWheelLabels()">
+                                <button class="delete-wheel-item" onclick="deleteWheelItem(this)">×</button>
+                            </div>
+                            <div class="wheel-item">
+                                <input type="text" placeholder="输入选项内容" value="寿司" oninput="updateWheelLabels()">
+                                <button class="delete-wheel-item" onclick="deleteWheelItem(this)">×</button>
+                            </div>
+                            <div class="wheel-item">
+                                <input type="text" placeholder="输入选项内容" value="披萨" oninput="updateWheelLabels()">
+                                <button class="delete-wheel-item" onclick="deleteWheelItem(this)">×</button>
+                            </div>
+                        </div>
+                        <button class="btn-sm add-wheel-item" onclick="addWheelItem()">
+                            <i class="fas fa-plus"></i> 添加选项
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeWheelModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+        
+        <!-- 主应用页面 -->
+        <div id="app-container" class="container active">
+            <!-- 侧边导航 -->
+            <aside class="sidebar">
+                <div class="user-profile">
+                    <div class="avatar" onclick="showAvatarSelector()" title="点击更换头像">
+                        <i class="fas fa-user"></i>
+                        <div class="avatar-edit-overlay">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                    </div>
+                    <h3 class="username" onclick="showEditUsernameModal()">用户名</h3>
+                </div>
+                <nav class="main-nav">
+                    <ul>
+                        <li class="nav-item active" data-section="dashboard">
+                            <i class="fas fa-home"></i>
+                            <span>仪表盘</span>
+                        </li>
+                        <li class="nav-item" data-section="courses">
+                            <i class="fas fa-book"></i>
+                            <span>课程管理</span>
+                        </li>
+                        <li class="nav-item" data-section="exam-prep">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>备考规划</span>
+                        </li>
+                        <li class="nav-item" data-section="tasks">
+                            <i class="fas fa-tasks"></i>
+                            <span>任务管理</span>
+                        </li>
+                        <li class="nav-item" data-section="task-breakdown">
+                            <i class="fas fa-project-diagram"></i>
+                            <span>任务拆解</span>
+                        </li>
+                        <li class="nav-item" data-section="progress">
+                            <i class="fas fa-chart-line"></i>
+                            <span>进度追踪</span>
+                        </li>
+                        <li class="nav-item" data-section="settings">
+                            <i class="fas fa-cog"></i>
+                            <span>设置</span>
+                        </li>
+                    </ul>
+                </nav>
+                
+                <div class="tools-section">
+                    <h4>常用网址</h4>
+                    <div class="tools-list" id="tools-list">
+                        <!-- 工具将通过JavaScript动态生成 -->
+                    </div>
+                    <button class="btn-sm add-tool-btn" onclick="showAddToolModal()">
+                        <i class="fas fa-plus"></i> 添加网址
+                    </button>
+                </div>
+                
+                <div class="fun-section">
+                    <h4>趣味功能</h4>
+                    <button class="btn-sm fun-btn" onclick="showWheelModal()">
+                        <i class="fas fa-sync-alt"></i> 幸运转盘
+                    </button>
+                </div>
+            </aside>
+
+            <!-- 主内容区 -->
+            <main class="content">
+                <!-- 顶部导航 -->
+                <header class="top-nav">
+                    <div class="search-bar">
+                        <input type="text" id="search-input" placeholder="搜索任务、课程..." onkeyup="handleSearch(event)">
+                        <i class="fas fa-search" onclick="handleSearch()"></i>
+                    </div>
+                    <!-- 搜索结果 -->
+                    <div id="search-results" class="search-results">
+                    </div>
+                    <div class="top-actions">
+                        <button class="notification-btn" onclick="showNotificationCenter()">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge">0</span>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- 内容区域 -->
+                <div class="content-area">
+                    <!-- 仪表盘 -->
+                    <section id="dashboard" class="section active">
+                        <h2>仪表盘</h2>
+                        <div class="dashboard-cards">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>待办事项</h3>
+                                    <span class="count">5</span>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="task-list">
+                                        <li class="task-item">
+                                            <input type="checkbox">
+                                            <span>高等数学作业</span>
+                                            <span class="due-date">今天</span>
+                                        </li>
+                                        <li class="task-item">
+                                            <input type="checkbox">
+                                            <span>英语单词背诵</span>
+                                            <span class="due-date">今天</span>
+                                        </li>
+                                        <li class="task-item">
+                                            <input type="checkbox">
+                                            <span>考研政治复习</span>
+                                            <span class="due-date">明天</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>学习进度</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="progress-bar">
+                                        <div class="progress" style="width: 65%"></div>
+                                    </div>
+                                    <div class="progress-info">
+                                        <span>本周学习</span>
+                                        <span>65%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>今日学习时间</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="today-study-time">
+                                        <i class="fas fa-clock"></i>
+                                        <span id="today-study-time">0.00 小时</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>备考计划</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="exam-progress">
+                                        <div class="exam-item">
+                                            <span>考研</span>
+                                            <div class="progress-bar">
+                                                <div class="progress" style="width: 45%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="exam-item">
+                                            <span>考公</span>
+                                            <div class="progress-bar">
+                                                <div class="progress" style="width: 30%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    <!-- 课程管理 -->
+                    <section id="courses" class="section">
+                        <h2>课程管理</h2>
+                        <div class="section-actions">
+                            <button class="btn-primary" onclick="showAddCourseModal()">添加课程</button>
+                        </div>
+                        <div class="courses-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>课程名称</th>
+                                        <th>学分</th>
+                                        <th>上课时间</th>
+                                        <th>作业数量</th>
+                                        <th>成绩</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>高等数学</td>
+                                        <td>4</td>
+                                        <td>周一、周三 14:00-16:00</td>
+                                        <td>3</td>
+                                        <td>85</td>
+                                        <td>
+                                            <button class="btn-sm">编辑</button>
+                                            <button class="btn-sm btn-danger">删除</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>大学英语</td>
+                                        <td>3</td>
+                                        <td>周二、周四 09:00-11:00</td>
+                                        <td>2</td>
+                                        <td>90</td>
+                                        <td>
+                                            <button class="btn-sm">编辑</button>
+                                            <button class="btn-sm btn-danger">删除</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- 备考规划 -->
+                    <section id="exam-prep" class="section">
+                        <h2>备考规划</h2>
+                        <div class="exam-tabs">
+                            <button class="tab active" data-exam="postgraduate">考研</button>
+                            <button class="tab" data-exam="civil-service">考公</button>
+                            <button class="tab" data-exam="institution">事业单位</button>
+                        </div>
+                        <div class="exam-content">
+                            <div id="postgraduate" class="exam-panel active">
+                                <div class="section-actions">
+                                    <button class="btn-primary" onclick="showAddSubjectModal('postgraduate')">添加科目</button>
+                                </div>
+                                <div class="subjects-list">
+                                    <div class="subject-card">
+                                        <h3>政治</h3>
+                                        <div class="progress-bar">
+                                            <div class="progress" style="width: 60%"></div>
+                                        </div>
+                                        <div class="subject-actions">
+                                            <button class="btn-sm">编辑</button>
+                                            <button class="btn-sm">复习计划</button>
+                                        </div>
+                                    </div>
+                                    <div class="subject-card">
+                                        <h3>英语</h3>
+                                        <div class="progress-bar">
+                                            <div class="progress" style="width: 45%"></div>
+                                        </div>
+                                        <div class="subject-actions">
+                                            <button class="btn-sm">编辑</button>
+                                            <button class="btn-sm">复习计划</button>
+                                        </div>
+                                    </div>
+                                    <div class="subject-card">
+                                        <h3>专业课</h3>
+                                        <div class="progress-bar">
+                                            <div class="progress" style="width: 30%"></div>
+                                        </div>
+                                        <div class="subject-actions">
+                                            <button class="btn-sm">编辑</button>
+                                            <button class="btn-sm">复习计划</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="civil-service" class="exam-panel">
+                                <div class="section-actions">
+                                    <button class="btn-primary" onclick="showAddSubjectModal('civilService')">添加科目</button>
+                                </div>
+                                <div class="subjects-list">
+                                    <div class="subject-card">
+                                        <h3>行测</h3>
+                                        <div class="progress-bar">
+                                            <div class="progress" style="width: 40%"></div>
+                                        </div>
+                                        <div class="subject-actions">
+                                            <button class="btn-sm">编辑</button>
+                                            <button class="btn-sm">复习计划</button>
+                                        </div>
+                                    </div>
+                                    <div class="subject-card">
+                                        <h3>申论</h3>
+                                        <div class="progress-bar">
+                                            <div class="progress" style="width: 25%"></div>
+                                        </div>
+                                        <div class="subject-actions">
+                                            <button class="btn-sm">编辑</button>
+                                            <button class="btn-sm">复习计划</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="institution" class="exam-panel">
+                                <div class="section-actions">
+                                    <button class="btn-primary" onclick="showAddSubjectModal('institution')">添加科目</button>
+                                </div>
+                                <div class="subjects-list">
+                                    <div class="subject-card">
+                                        <h3>公共基础知识</h3>
+                                        <div class="progress-bar">
+                                            <div class="progress" style="width: 35%"></div>
+                                        </div>
+                                        <div class="subject-actions">
+                                            <button class="btn-sm">编辑</button>
+                                            <button class="btn-sm">复习计划</button>
+                                        </div>
+                                    </div>
+                                    <div class="subject-card">
+                                        <h3>专业知识</h3>
+                                        <div class="progress-bar">
+                                            <div class="progress" style="width: 20%"></div>
+                                        </div>
+                                        <div class="subject-actions">
+                                            <button class="btn-sm">编辑</button>
+                                            <button class="btn-sm">复习计划</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 任务管理 -->
+                    <section id="tasks" class="section">
+                        <h2>任务管理</h2>
+                        <div class="section-actions">
+                            <button class="btn-primary" onclick="switchToTaskForm('add')">添加任务</button>
+                        </div>
+                        <div class="tasks-filter">
+                            <button class="filter-btn active" data-filter="all">全部</button>
+                            <button class="filter-btn" data-filter="pending">待完成</button>
+                            <button class="filter-btn" data-filter="completed">已完成</button>
+                        </div>
+                        <div class="tasks-list">
+                            <div class="task-card">
+                                <input type="checkbox">
+                                <div class="task-content">
+                                    <h3>高等数学作业</h3>
+                                    <p class="task-description">完成课本第三章习题</p>
+                                    <div class="task-meta">
+                                        <span class="due-date">截止日期: 2026-04-15</span>
+                                        <span class="priority high">高优先级</span>
+                                    </div>
+                                </div>
+                                <div class="task-actions">
+                                    <button class="btn-sm" onclick="switchToTaskForm('edit', 1)">编辑</button>
+                                    <button class="btn-sm btn-danger" onclick="deleteTask(1)">删除</button>
+                                </div>
+                            </div>
+                            <div class="task-card">
+                                <input type="checkbox">
+                                <div class="task-content">
+                                    <h3>英语单词背诵</h3>
+                                    <p class="task-description">背诵CET-6单词100个</p>
+                                    <div class="task-meta">
+                                        <span class="due-date">截止日期: 2026-04-15</span>
+                                        <span class="priority medium">中优先级</span>
+                                    </div>
+                                </div>
+                                <div class="task-actions">
+                                    <button class="btn-sm" onclick="switchToTaskForm('edit', 2)">编辑</button>
+                                    <button class="btn-sm btn-danger" onclick="deleteTask(2)">删除</button>
+                                </div>
+                            </div>
+                            <div class="task-card">
+                                <input type="checkbox" checked>
+                                <div class="task-content">
+                                    <h3>考研政治复习</h3>
+                                    <p class="task-description">复习马原第一章</p>
+                                    <div class="task-meta">
+                                        <span class="due-date">截止日期: 2026-04-14</span>
+                                        <span class="priority medium">中优先级</span>
+                                    </div>
+                                </div>
+                                <div class="task-actions">
+                                    <button class="btn-sm" onclick="switchToTaskForm('edit', 3)">编辑</button>
+                                    <button class="btn-sm btn-danger" onclick="deleteTask(3)">删除</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 任务表单区域 -->
+                        <div class="task-forms">
+                            <div id="add-task-form" class="task-form">
+                                <h3>添加任务</h3>
+                                <form onsubmit="submitAddTask(event)">
+                                    <div class="form-group">
+                                        <label for="task-title">任务标题 *</label>
+                                        <input type="text" id="task-title" placeholder="请输入任务标题" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="task-description">任务描述</label>
+                                        <textarea id="task-description" placeholder="请输入任务描述"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="task-due-date">截止日期</label>
+                                        <input type="date" id="task-due-date">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="task-priority">优先级</label>
+                                        <select id="task-priority">
+                                            <option value="medium">中优先级</option>
+                                            <option value="high">高优先级</option>
+                                            <option value="low">低优先级</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-actions">
+                                        <button type="button" class="btn-secondary" onclick="switchToTaskList()">返回</button>
+                                        <button type="submit" class="btn-primary">确定</button>
+                                    </div>
+                                </form>
+                            </div>
+                            
+                            <div id="edit-task-form" class="task-form">
+                                <h3>编辑任务</h3>
+                                <form onsubmit="submitEditTask(event)">
+                                    <input type="hidden" id="edit-task-id">
+                                    <div class="form-group">
+                                        <label for="edit-task-title">任务标题 *</label>
+                                        <input type="text" id="edit-task-title" placeholder="请输入任务标题" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="edit-task-description">任务描述</label>
+                                        <textarea id="edit-task-description" placeholder="请输入任务描述"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="edit-task-due-date">截止日期</label>
+                                        <input type="date" id="edit-task-due-date">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="edit-task-priority">优先级</label>
+                                        <select id="edit-task-priority">
+                                            <option value="medium">中优先级</option>
+                                            <option value="high">高优先级</option>
+                                            <option value="low">低优先级</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-actions">
+                                        <button type="button" class="btn-secondary" onclick="switchToTaskList()">返回</button>
+                                        <button type="submit" class="btn-primary">确定</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 任务拆解 -->
+                    <section id="task-breakdown" class="section">
+                        <h2>任务拆解</h2>
+                        <div class="task-breakdown-container">
+                            <div class="breakdown-tools">
+                                <div class="tool-card">
+                                    <div class="tool-header">
+                                        <i class="fas fa-project-diagram"></i>
+                                        <h3>自定义任务拆解</h3>
+                                    </div>
+                                    <div class="tool-body">
+                                        <p>将一个大任务拆解为多个可执行的子任务，帮助您更好地管理和执行。</p>
+                                        <button class="btn-primary" onclick="switchToTaskBreakdownForm('custom')">开始拆解</button>
+                                    </div>
+                                </div>
+                                <div class="tool-card">
+                                    <div class="tool-header">
+                                        <i class="fas fa-clipboard-list"></i>
+                                        <h3>计划模板</h3>
+                                    </div>
+                                    <div class="tool-body">
+                                        <p>使用预设的计划模板快速创建备考或学习计划。</p>
+                                        <button class="btn-primary" onclick="switchToTaskBreakdownForm('template')">选择模板</button>
+                                    </div>
+                                </div>
+                                <div class="tool-card">
+                                    <div class="tool-header">
+                                        <i class="fas fa-lightbulb"></i>
+                                        <h3>个性化推荐</h3>
+                                    </div>
+                                    <div class="tool-body">
+                                        <p>基于您当前的任务情况生成智能推荐。</p>
+                                        <button class="btn-primary" onclick="switchToTaskBreakdownForm('recommend')">查看推荐</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="breakdown-tips">
+                                <h3>拆解技巧</h3>
+                                <ul>
+                                    <li><i class="fas fa-check-circle"></i> 将大任务拆分为具体的、可测量的子任务</li>
+                                    <li><i class="fas fa-check-circle"></i> 为每个子任务设置明确的截止日期</li>
+                                    <li><i class="fas fa-check-circle"></i> 按照优先级顺序安排子任务</li>
+                                    <li><i class="fas fa-check-circle"></i> 定期检查子任务的完成情况</li>
+                                    <li><i class="fas fa-check-circle"></i> 根据实际情况调整子任务</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <!-- 任务拆解表单区域 -->
+                        <div class="task-breakdown-forms">
+                            <div id="custom-breakdown-form" class="breakdown-form">
+                                <h3>自定义任务拆解</h3>
+                                <form onsubmit="submitCustomBreakdown(event)">
+                                    <div class="form-group">
+                                        <label for="main-task-name">主任务名称 *</label>
+                                        <input type="text" id="main-task-name" placeholder="请输入主任务名称" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="subtask-count">子任务数量 *</label>
+                                        <input type="number" id="subtask-count" placeholder="请输入子任务数量" min="1" required onchange="generateSubtaskInputs()">
+                                    </div>
+                                    <div id="subtasks-container" class="subtasks-container">
+                                        <!-- 子任务输入框将动态生成 -->
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="breakdown-due-date">截止日期</label>
+                                        <input type="date" id="breakdown-due-date">
+                                    </div>
+                                    <div class="form-actions">
+                                        <button type="button" class="btn-secondary" onclick="switchToTaskBreakdownTools()">返回</button>
+                                        <button type="submit" class="btn-primary">创建任务</button>
+                                    </div>
+                                </form>
+                            </div>
+                            
+                            <div id="template-breakdown-form" class="breakdown-form">
+                                <h3>计划模板选择</h3>
+                                <form onsubmit="submitTemplateBreakdown(event)">
+                                    <div class="form-group">
+                                        <label for="template-type">模板类型 *</label>
+                                        <select id="template-type" required onchange="handleTemplateTypeChange()">
+                                            <option value="">请选择模板类型</option>
+                                            <option value="postgraduate">考研备考</option>
+                                            <option value="civilService">考公备考</option>
+                                            <option value="custom">自定义模板</option>
+                                        </select>
+                                    </div>
+                                    <div id="custom-template-section" class="form-group" style="display: none;">
+                                        <label for="custom-template-name">模板名称 *</label>
+                                        <input type="text" id="custom-template-name" placeholder="请输入模板名称">
+                                        <label for="custom-template-tasks">任务列表（每行一个任务）</label>
+                                        <textarea id="custom-template-tasks" placeholder="请输入任务列表，每行一个任务"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="template-start-date">开始日期 *</label>
+                                        <input type="date" id="template-start-date" required>
+                                    </div>
+                                    <div class="form-actions">
+                                        <button type="button" class="btn-secondary" onclick="switchToTaskBreakdownTools()">返回</button>
+                                        <button type="submit" class="btn-primary">应用模板</button>
+                                    </div>
+                                </form>
+                            </div>
+                            
+                            <div id="recommend-breakdown-form" class="breakdown-form">
+                                <h3>个性化推荐</h3>
+                                <div class="recommendations-list">
+                                    <p>基于您当前的任务情况，我们为您推荐以下任务：</p>
+                                    <ul id="recommendations-result">
+                                        <!-- 推荐结果将动态生成 -->
+                                    </ul>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="button" class="btn-secondary" onclick="switchToTaskBreakdownTools()">返回</button>
+                                    <button type="button" class="btn-primary" onclick="generateRecommendations()">重新生成</button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 进度追踪 -->
+                    <section id="progress" class="section">
+                        <h2>进度追踪</h2>
+                        <div class="timer-section">
+                            <div class="timer-card">
+                                <h3>学习计时器</h3>
+                                <div class="timer-display">
+                                    <span id="timer">00:00:00</span>
+                                </div>
+                                <div class="timer-controls">
+                                    <button class="btn-primary" id="start-timer" onclick="startTimer()">开始</button>
+                                    <button class="btn-secondary" id="pause-timer" onclick="pauseTimer()" disabled>暂停</button>
+                                    <button class="btn-secondary" id="stop-timer" onclick="stopTimer()" disabled>停止</button>
+                                </div>
+                            </div>
+                            <div class="timer-card">
+                                <h3>倒计时</h3>
+                                <div class="timer-display">
+                                    <span id="countdown">00:00:00</span>
+                                </div>
+                                <div class="timer-controls">
+                                    <input type="number" id="countdown-hours" placeholder="小时" min="0" max="99" value="0">
+                                    <input type="number" id="countdown-minutes" placeholder="分钟" min="0" max="59" value="30">
+                                    <input type="number" id="countdown-seconds" placeholder="秒" min="0" max="59" value="0">
+                                    <button class="btn-primary" id="start-countdown" onclick="startCountdown()">开始</button>
+                                    <button class="btn-secondary" id="pause-countdown" onclick="pauseCountdown()" disabled>暂停</button>
+                                    <button class="btn-secondary" id="stop-countdown" onclick="stopCountdown()" disabled>停止</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="progress-charts">
+                            <div class="chart-card">
+                                <h3>学习时间统计</h3>
+                                <div class="chart-container">
+                                    <canvas id="studyTimeChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="chart-card">
+                                <h3>任务完成情况</h3>
+                                <div class="chart-container">
+                                    <canvas id="taskCompletionChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="chart-card">
+                                <h3>备考进度</h3>
+                                <div class="chart-container">
+                                    <canvas id="examProgressChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 设置 -->
+                    <section id="settings" class="section">
+                        <h2>设置</h2>
+                        <div class="settings-form">
+                            <div class="form-group">
+                                <label>提醒设置</label>
+                                <div class="form-content">
+
+                                    <div class="toggle">
+                                        <input type="checkbox" id="browser-notifications" checked>
+                                        <label for="browser-notifications">浏览器提醒</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>显示设置</label>
+                                <div class="form-content">
+                                    <div class="toggle">
+                                        <input type="checkbox" id="dark-mode" onclick="toggleDarkMode()">
+                                        <label for="dark-mode">夜间模式</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>背景风格</label>
+                                <div class="form-content">
+                                    <div class="background-styles">
+                                <div class="style-option active" data-style="gradient1" onclick="changeBackgroundStyle('gradient1')">
+                                    <div class="style-preview" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);"></div>
+                                    <span>烈焰橙红</span>
+                                </div>
+                                <div class="style-option" data-style="gradient2" onclick="changeBackgroundStyle('gradient2')">
+                                    <div class="style-preview" style="background: linear-gradient(135deg, #f368e0 0%, #ff9ff3 100%);"></div>
+                                    <span>梦幻粉紫</span>
+                                </div>
+                                <div class="style-option" data-style="gradient3" onclick="changeBackgroundStyle('gradient3')">
+                                    <div class="style-preview" style="background: linear-gradient(135deg, #54a0ff 0%, #00d2d3 100%);"></div>
+                                    <span>深海蓝绿</span>
+                                </div>
+                                <div class="style-option" data-style="gradient4" onclick="changeBackgroundStyle('gradient4')">
+                                    <div class="style-preview" style="background: linear-gradient(135deg, #00cec9 0%, #81ecec 100%);"></div>
+                                    <span>清新青蓝</span>
+                                </div>
+                                <div class="style-option" data-style="gradient5" onclick="changeBackgroundStyle('gradient5')">
+                                    <div class="style-preview" style="background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);"></div>
+                                    <span>金橙暖阳</span>
+                                </div>
+                                <div class="style-option" data-style="gradient6" onclick="changeBackgroundStyle('gradient6')">
+                                    <div class="style-preview" style="background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);"></div>
+                                    <span>翠绿生机</span>
+                                </div>
+                                <div class="style-option" data-style="gradient7" onclick="changeBackgroundStyle('gradient7')">
+                                    <div class="style-preview" style="background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);"></div>
+                                    <span>深邃紫罗</span>
+                                </div>
+                                <div class="style-option" data-style="gradient8" onclick="changeBackgroundStyle('gradient8')">
+                                    <div class="style-preview" style="background: linear-gradient(135deg, #d63031 0%, #ff7675 100%);"></div>
+                                    <span>玫瑰红焰</span>
+                                </div>
+                            </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+
+                </div>
+            </main>
+        </div>
+    </div>
+    <script src="script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+</html>
